@@ -328,6 +328,8 @@ settings:
     sign_in_user_agent_too_long: "User-Agent môže mať najviac 512 znakov."
     sign_in_user_agent_save_failed: "User-Agent sa nepodarilo uložiť."
     sign_in_user_agent_restart_failed: "Aplikáciu sa nepodarilo reštartovať na použitie nového User-Agent."
+    sign_in_android_tablet: "Prihlásiť sa ako tablet s Androidom"
+    sign_in_android_tablet_detail: "Prihlasovacie okno odosiela User-Agent tabletu s Androidom. Platí od jeho ďalšieho otvorenia."
     external_browser: Otvárať odkazy a prihlasovanie cez Google pomocou
     external_browser_detail: Nemení prehliadač relácie Teams.
     external_browser_system: Predvolené nastavenie systému

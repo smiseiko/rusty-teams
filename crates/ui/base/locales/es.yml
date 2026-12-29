@@ -223,6 +223,8 @@ settings:
     sign_in_user_agent_too_long: "El User-Agent debe tener 512 caracteres o menos."
     sign_in_user_agent_save_failed: "No se pudo guardar el User-Agent."
     sign_in_user_agent_restart_failed: "No se pudo reiniciar la aplicación para usar el nuevo User-Agent."
+    sign_in_android_tablet: "Iniciar sesión como tableta Android"
+    sign_in_android_tablet_detail: "La ventana de inicio de sesión envía el User-Agent de una tableta Android. Se aplica la próxima vez que se abra."
     external_browser: Abrir enlaces y el inicio de sesión de Google con
     external_browser_detail: No cambia el navegador de la sesión de Teams.
     external_browser_system: Predeterminado del sistema

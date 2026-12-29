@@ -13,7 +13,7 @@ use crate::active_locale::localized_input;
 use crate::i18n::tr;
 use crate::theme;
 use crate::views::settings_rows::{
-    Choice, ROW_INSET, control_row, select, stacked_field, text_button,
+    Choice, ROW_INSET, control_row, select, stacked_field, text_button, toggle_row,
 };
 
 static INSTALLED: LazyLock<Vec<InstalledBrowser>> = LazyLock::new(browser::installed_browsers);
@@ -76,6 +76,9 @@ pub struct SignInBrowserForm {
     user_agent_input: Entity<InputState>,
     saved_user_agent: Option<String>,
     user_agent_error: Option<UserAgentFormError>,
+    /// Only the sign-in window reads it, each time it opens, so a change needs no restart.
+    android_tablet: bool,
+    android_tablet_save_failed: bool,
     /// The saved choice and whether this host can still run it. Both need host checks that can
     /// wait on `flatpak-spawn`, so they are read once here instead of on every redraw.
     saved: SignInBrowser,
@@ -120,6 +123,8 @@ impl SignInBrowserForm {
             user_agent_input,
             saved_user_agent,
             user_agent_error: restart_pending.then_some(UserAgentFormError::Restart),
+            android_tablet: browser::load_android_tablet_sign_in(),
+            android_tablet_save_failed: false,
             saved: saved.clone(),
             saved_usable: saved.is_usable(),
             availability_generation: 0,
@@ -138,6 +143,7 @@ impl SignInBrowserForm {
     /// Checks whether the saved browser can still run, off the UI thread: on Flatpak the host
     /// checks are subprocesses, and the drive can be back or gone while Settings is open.
     pub(super) fn refresh_availability(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.android_tablet = browser::load_android_tablet_sign_in();
         let new_ua = load_saved_user_agent();
         if new_ua != self.saved_user_agent {
             let current = self.user_agent_input.read(cx).value().to_string();
@@ -262,6 +268,21 @@ impl SignInBrowserForm {
             return;
         }
         self.apply_user_agent(None, cx);
+    }
+
+    fn toggle_android_tablet(&mut self, cx: &mut Context<Self>) {
+        let enabled = !self.android_tablet;
+        match browser::save_android_tablet_sign_in(enabled) {
+            Ok(()) => {
+                self.android_tablet = enabled;
+                self.android_tablet_save_failed = false;
+            }
+            Err(error) => {
+                app_base::diagnostics::record(format!("android tablet sign-in not saved: {error}"));
+                self.android_tablet_save_failed = true;
+            }
+        }
+        cx.notify();
     }
 
     fn apply_user_agent(&mut self, value: Option<String>, cx: &mut Context<Self>) {
@@ -486,6 +507,21 @@ impl Render for SignInBrowserForm {
             ))
             .when_some(self.user_agent_error, |view, error| {
                 view.child(user_agent_error_line(error))
+            })
+            .child(
+                toggle_row(
+                    "settings-sign-in-android-tablet",
+                    tr("settings.general.sign_in_android_tablet"),
+                    tr("settings.general.sign_in_android_tablet_detail"),
+                    theme::text_muted(),
+                    self.android_tablet,
+                )
+                .on_click(cx.listener(|form, _, _, cx| form.toggle_android_tablet(cx))),
+            )
+            .when(self.android_tablet_save_failed, |view| {
+                view.child(error_text(tr(
+                    "settings.general.sign_in_user_agent_save_failed",
+                )))
             })
     }
 }

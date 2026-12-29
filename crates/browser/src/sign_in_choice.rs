@@ -14,6 +14,8 @@ use crate::config::{
 
 const CHOICE_FILE: &str = "rusty-teams-sign-in-browser";
 const USER_AGENT_FILE: &str = "rusty-teams-sign-in-user-agent";
+/// Exists while the sign-in window presents itself as an Android tablet.
+const ANDROID_TABLET_FILE: &str = "rusty-teams-sign-in-android-tablet";
 pub const MAX_USER_AGENT_LEN: usize = 512;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -135,6 +137,33 @@ fn save_user_agent_to(path: &Path, value: Option<&str>) -> std::io::Result<()> {
             }
             Ok(())
         }
+    }
+}
+
+fn android_tablet_path() -> Option<PathBuf> {
+    directories::BaseDirs::new().map(|dirs| dirs.data_dir().join(ANDROID_TABLET_FILE))
+}
+
+/// Whether the visible sign-in window sends the User-Agent of an Android tablet.
+pub fn load_android_tablet_sign_in() -> bool {
+    android_tablet_path().is_some_and(|path| path.is_file())
+}
+
+pub fn save_android_tablet_sign_in(enabled: bool) -> std::io::Result<()> {
+    let path = android_tablet_path().ok_or_else(|| std::io::Error::other("no data directory"))?;
+    save_android_tablet_sign_in_to(&path, enabled)
+}
+
+fn save_android_tablet_sign_in_to(path: &Path, enabled: bool) -> std::io::Result<()> {
+    if enabled {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        return std::fs::write(path, b"");
+    }
+    match std::fs::remove_file(path) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
     }
 }
 
@@ -1071,6 +1100,19 @@ mod tests {
         assert_eq!(validate_user_agent(&exact), Ok(Some(exact)));
         let too_long = "a".repeat(MAX_USER_AGENT_LEN + 1);
         assert_eq!(validate_user_agent(&too_long), Err(UserAgentError::TooLong));
+    }
+
+    #[test]
+    fn saves_and_clears_the_android_tablet_choice() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("nested").join(ANDROID_TABLET_FILE);
+        save_android_tablet_sign_in_to(&path, false).unwrap();
+        for _ in 0..2 {
+            save_android_tablet_sign_in_to(&path, true).unwrap();
+            assert!(path.is_file());
+        }
+        save_android_tablet_sign_in_to(&path, false).unwrap();
+        assert!(!path.exists());
     }
 
     #[test]

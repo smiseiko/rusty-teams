@@ -42,8 +42,9 @@ pub use process::stop_browsers_holding;
 pub use session::PersonalSignIn;
 pub use sign_in_choice::{
     BrowserPathError, InstalledBrowser, MAX_USER_AGENT_LEN, SignInBrowser, UserAgentError,
-    automatic_browser, browser_display_name, installed_browsers, load_user_agent,
-    resolve_browser_path, save_user_agent, validate_user_agent,
+    automatic_browser, browser_display_name, installed_browsers, load_android_tablet_sign_in,
+    load_user_agent, resolve_browser_path, save_android_tablet_sign_in, save_user_agent,
+    validate_user_agent,
 };
 pub use targets::{APPS, App, LoginState, Mode, PERSONAL_APPS, Tab};
 pub use watchdog::{BrowserEvent, Watchdog, WatchdogConfig};

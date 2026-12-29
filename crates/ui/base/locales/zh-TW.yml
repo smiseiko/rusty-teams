@@ -328,6 +328,8 @@ settings:
     sign_in_user_agent_too_long: "User-Agent 長度不能超過 512 個字元。"
     sign_in_user_agent_save_failed: "無法儲存 User-Agent。"
     sign_in_user_agent_restart_failed: "無法重新啟動應用程式以套用新的 User-Agent。"
+    sign_in_android_tablet: "以 Android 平板電腦身分登入"
+    sign_in_android_tablet_detail: "登入視窗會傳送 Android 平板電腦的 User-Agent。下次開啟該視窗時生效。"
     external_browser: 開啟連結與 Google 登入的瀏覽器
     external_browser_detail: 不會影響 Teams 工作階段瀏覽器。
     external_browser_system: 系統預設

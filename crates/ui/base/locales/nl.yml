@@ -212,6 +212,8 @@ settings:
     sign_in_user_agent_too_long: "De User-Agent mag maximaal 512 tekens lang zijn."
     sign_in_user_agent_save_failed: "Kan de User-Agent niet opslaan."
     sign_in_user_agent_restart_failed: "Kan de app niet opnieuw starten om de nieuwe User-Agent te gebruiken."
+    sign_in_android_tablet: "Aanmelden als Android-tablet"
+    sign_in_android_tablet_detail: "Het aanmeldvenster verstuurt de User-Agent van een Android-tablet. Geldt vanaf de volgende keer dat het opent."
     external_browser: Koppelingen en Google-aanmelding openen met
     external_browser_detail: Wijzigt de browser van de Teams-sessie niet.
     external_browser_system: Systeemstandaard

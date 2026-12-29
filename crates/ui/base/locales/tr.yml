@@ -328,6 +328,8 @@ settings:
     sign_in_user_agent_too_long: "User-Agent en fazla 512 karakter olmalıdır."
     sign_in_user_agent_save_failed: "User-Agent kaydedilemedi."
     sign_in_user_agent_restart_failed: "Yeni User-Agent değerini kullanmak için uygulama yeniden başlatılamadı."
+    sign_in_android_tablet: "Android tablet olarak oturum aç"
+    sign_in_android_tablet_detail: "Oturum açma penceresi bir Android tabletin User-Agent değerini gönderir. Pencerenin bir sonraki açılışında geçerli olur."
     external_browser: Bağlantıları ve Google oturum açmayı şununla aç
     external_browser_detail: Teams oturum tarayıcısını değiştirmez.
     external_browser_system: Sistem varsayılanı

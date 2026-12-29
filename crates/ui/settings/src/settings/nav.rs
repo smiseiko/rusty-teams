@@ -71,6 +71,8 @@ fn search_terms(section: SettingsSection) -> Vec<String> {
             tr("settings.general.sign_in_browser"),
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             tr("settings.general.sign_in_user_agent"),
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            tr("settings.general.sign_in_android_tablet"),
             #[cfg(windows)]
             tr("settings.general.teams_links"),
             tr("settings.general.up_arrow"),
@@ -525,6 +527,7 @@ mod tests {
                 "settings.general.away_after",
                 "settings.general.sign_in_browser",
                 "settings.general.sign_in_user_agent",
+                "settings.general.sign_in_android_tablet",
                 "settings.general.up_arrow",
                 "settings.general.translation_title",
                 "settings.general.translate_into",

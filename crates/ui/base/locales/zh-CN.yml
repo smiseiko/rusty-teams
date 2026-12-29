@@ -328,6 +328,8 @@ settings:
     sign_in_user_agent_too_long: "User-Agent 长度不能超过 512 个字符。"
     sign_in_user_agent_save_failed: "无法保存 User-Agent。"
     sign_in_user_agent_restart_failed: "无法重新启动应用以应用新的 User-Agent。"
+    sign_in_android_tablet: "以 Android 平板电脑身份登录"
+    sign_in_android_tablet_detail: "登录窗口会发送 Android 平板电脑的 User-Agent。下次打开该窗口时生效。"
     external_browser: 用于打开链接和登录 Google 的浏览器
     external_browser_detail: 不会更改 Teams 会话浏览器。
     external_browser_system: 系统默认

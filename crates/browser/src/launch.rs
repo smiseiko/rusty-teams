@@ -339,6 +339,44 @@ pub fn user_agent(platform: Platform, major: u32) -> String {
     )
 }
 
+/// The User-Agent of the sign-in window while it presents itself as an Android tablet. Chrome on a
+/// tablet leaves out "Mobile" and always reports "Android 10; K"; Firefox says "Tablet". Each
+/// engine keeps its own form, since a page also looks at what the engine can do.
+fn android_tablet_user_agent(engine: Engine, major: Option<u32>) -> String {
+    match engine {
+        Engine::Chromium => {
+            let major = major.unwrap_or(FALLBACK_MAJOR);
+            format!(
+                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{major}.0.0.0 Safari/537.36"
+            )
+        }
+        Engine::Firefox => {
+            // Forks such as Zen print only their own, much lower version.
+            let major = major
+                .filter(|major| *major >= OLDEST_FIREFOX_MAJOR)
+                .unwrap_or(FALLBACK_FIREFOX_MAJOR);
+            format!(
+                "Mozilla/5.0 (Android 14; Tablet; rv:{major}.0) Gecko/{major}.0 Firefox/{major}.0"
+            )
+        }
+    }
+}
+
+/// The explicit User-Agent of one start. The tablet choice counts only for the visible sign-in
+/// window, where it wins over the custom one: in the background Teams needs the desktop web app.
+fn chosen_user_agent(
+    headless: bool,
+    android_tablet: bool,
+    custom: Option<String>,
+    tablet_agent: impl FnOnce() -> String,
+) -> Option<String> {
+    if android_tablet && !headless {
+        Some(tablet_agent())
+    } else {
+        custom
+    }
+}
+
 pub(crate) fn major_from_directory_names<'a>(names: impl Iterator<Item = &'a str>) -> Option<u32> {
     names
         .filter_map(|name| {
@@ -360,6 +398,8 @@ pub(crate) fn major_from_version_output(output: &str) -> Option<u32> {
 }
 
 const FALLBACK_MAJOR: u32 = 150;
+const FALLBACK_FIREFOX_MAJOR: u32 = 140;
+const OLDEST_FIREFOX_MAJOR: u32 = 100;
 
 /// Only strip the exact file set by app_base::linux_fonts.
 const OWN_FONT_FILE: &str = "RUSTY_TEAMS_FONTCONFIG_FILE";
@@ -376,8 +416,8 @@ fn app_fontconfig_is_set(lookup: impl Fn(&str) -> Option<std::ffi::OsString>) ->
     installed.is_some() && installed == lookup("FONTCONFIG_FILE")
 }
 
-fn chrome_major(platform: Platform, executable: &Path) -> u32 {
-    let detected = match platform {
+fn browser_major(platform: Platform, executable: &Path) -> Option<u32> {
+    match platform {
         Platform::Linux | Platform::Macos => {
             let mut command = crate::host::command(executable);
             strip_app_fontconfig(&mut command);
@@ -395,8 +435,7 @@ fn chrome_major(platform: Platform, executable: &Path) -> u32 {
                     .collect();
                 major_from_directory_names(names.iter().map(String::as_str))
             }),
-    };
-    detected.unwrap_or(FALLBACK_MAJOR)
+    }
 }
 
 pub struct SystemLauncher {
@@ -706,7 +745,17 @@ impl Launcher for SystemLauncher {
     fn spawn(&self, request: &LaunchRequest) -> Result<Option<PipeConnection>, BrowserError> {
         let executable = self.config.executable()?;
         let pipe = self.config.uses_pipe();
-        let custom_ua = crate::sign_in_choice::load_user_agent();
+        let custom_ua = chosen_user_agent(
+            request.headless,
+            crate::sign_in_choice::load_android_tablet_sign_in(),
+            crate::sign_in_choice::load_user_agent(),
+            || {
+                android_tablet_user_agent(
+                    self.config.engine,
+                    browser_major(self.config.platform, &executable),
+                )
+            },
+        );
         let arguments = match self.config.engine {
             Engine::Chromium => {
                 #[cfg(target_os = "macos")]
@@ -725,7 +774,7 @@ impl Launcher for SystemLauncher {
                 } else {
                     user_agent(
                         self.config.platform,
-                        chrome_major(self.config.platform, &executable),
+                        browser_major(self.config.platform, &executable).unwrap_or(FALLBACK_MAJOR),
                     )
                 };
                 chrome_arguments(&ArgumentSpec {
@@ -1280,6 +1329,37 @@ mod tests {
                 .any(|argument| argument.contains("headless") || argument.contains("user-agent"))
         );
         assert_eq!(&arguments[4..], ["https://a/", "https://b/"]);
+    }
+
+    #[test]
+    fn the_android_tablet_agent_is_for_the_sign_in_window_only() {
+        let custom = || Some("CustomUA/1.0".to_owned());
+        let choose = |headless, tablet, custom| {
+            chosen_user_agent(headless, tablet, custom, || "Tablet".to_owned())
+        };
+        assert_eq!(choose(false, true, custom()).as_deref(), Some("Tablet"));
+        assert_eq!(choose(false, true, None).as_deref(), Some("Tablet"));
+        assert_eq!(choose(true, true, custom()), custom());
+        assert_eq!(choose(true, true, None), None);
+        assert_eq!(choose(false, false, custom()), custom());
+        assert_eq!(choose(false, false, None), None);
+    }
+
+    #[test]
+    fn the_android_tablet_agent_names_a_tablet_of_the_same_engine() {
+        let chrome = android_tablet_user_agent(Engine::Chromium, Some(157));
+        assert!(chrome.contains("Android") && chrome.contains("Chrome/157.0.0.0"));
+        assert!(!chrome.contains("Mobile"), "Mobile means a phone: {chrome}");
+        let firefox = android_tablet_user_agent(Engine::Firefox, Some(146));
+        assert!(firefox.contains("Android 14; Tablet;") && firefox.contains("Firefox/146.0"));
+        let fork = android_tablet_user_agent(Engine::Firefox, Some(1));
+        assert!(fork.contains("Firefox/140.0"), "{fork}");
+        for agent in [chrome, firefox, fork] {
+            assert_eq!(
+                crate::sign_in_choice::validate_user_agent(&agent),
+                Ok(Some(agent.clone()))
+            );
+        }
     }
 
     #[test]

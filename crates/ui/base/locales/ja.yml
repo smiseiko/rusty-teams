@@ -291,6 +291,8 @@ settings:
     sign_in_user_agent_too_long: "User-Agent は 512 文字以内にしてください。"
     sign_in_user_agent_save_failed: "User-Agent を保存できませんでした。"
     sign_in_user_agent_restart_failed: "新しい User-Agent を適用するためにアプリを再起動できませんでした。"
+    sign_in_android_tablet: "Android タブレットとしてサインイン"
+    sign_in_android_tablet_detail: "サインインウィンドウが Android タブレットの User-Agent を送信します。次にウィンドウを開いたときから有効です。"
     external_browser: リンクと Google のサインインを開くブラウザー
     external_browser_detail: Teams セッション ブラウザーは変更されません。
     external_browser_system: システムの既定

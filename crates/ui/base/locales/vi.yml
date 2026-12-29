@@ -328,6 +328,8 @@ settings:
     sign_in_user_agent_too_long: "User-Agent phải có tối đa 512 ký tự."
     sign_in_user_agent_save_failed: "Không thể lưu User-Agent."
     sign_in_user_agent_restart_failed: "Không thể khởi động lại ứng dụng để sử dụng User-Agent mới."
+    sign_in_android_tablet: "Đăng nhập như máy tính bảng Android"
+    sign_in_android_tablet_detail: "Cửa sổ đăng nhập gửi User-Agent của máy tính bảng Android. Áp dụng từ lần mở cửa sổ tiếp theo."
     external_browser: "Mở liên kết và đăng nhập Google bằng"
     external_browser_detail: "Không thay đổi trình duyệt cho phiên Teams."
     external_browser_system: "Mặc định của hệ thống"

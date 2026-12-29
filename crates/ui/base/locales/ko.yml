@@ -328,6 +328,8 @@ settings:
     sign_in_user_agent_too_long: "User-Agent는 512자 이하여야 합니다."
     sign_in_user_agent_save_failed: "User-Agent를 저장할 수 없습니다."
     sign_in_user_agent_restart_failed: "새 User-Agent를 적용하기 위해 앱을 다시 시작할 수 없습니다."
+    sign_in_android_tablet: "Android 태블릿으로 로그인"
+    sign_in_android_tablet_detail: "로그인 창이 Android 태블릿의 User-Agent를 보냅니다. 다음에 창을 열 때부터 적용됩니다."
     external_browser: "링크 및 Google 로그인을 열 브라우저"
     external_browser_detail: "Teams 세션 브라우저는 바뀌지 않습니다."
     external_browser_system: "시스템 기본값"
